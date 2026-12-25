@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LineLens · Image to text</title>
+  <link rel="icon" href="data:,">
+  {% if offline %}<style>{{ css|safe }}</style>{% else %}
+  <link rel="stylesheet" href="/static/style.css">{% endif %}
+</head>
+<body data-offline="{{ 'yes' if offline else 'no' }}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="scan" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2v-4M7 9h10M7 12h10M7 15h6"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4m-8 0V3M7 8l5-5 5 5"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3m-8-1V3m-5 7 5 5 5-5"/></symbol>
+  <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.65"/><path d="m5 20 10-10 6 6"/></symbol>
+  <symbol id="text" viewBox="0 0 24 24"><path d="M4 5h16M4 10h12M4 15h16M4 20h9"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3h.01"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M6.5 19a5.5 5.5 0 1 1 .9-10.93A7 7 0 0 1 20 12a3.5 3.5 0 1 1-.5 7Z"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+{% macro icon(name) -%}<svg class="icon" aria-hidden="true"><use href="#{{ name }}"/></svg>{%- endmacro %}
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span>{{ icon('scan') }}</span>LineLens</div>
+    <span class="service">{{ icon('cloud') }} Amazon Textract</span>
+    <button class="plain" id="explain">{{ icon('book') }} How it works</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Image to text</h1>
+      <p id="introText">{% if offline %}Explore a sample receipt with simulated Textract results.{% else %}Choose a JPG or PNG, or drop one here. Maximum file size is 5 MB.{% endif %}</p>
+    </div>
+    <div class="actions">
+      <button id="loadSample" class="plain" hidden>{{ icon('undo') }} Load sample</button>
+      {% if offline %}
+      <button class="primary" id="run">{{ icon('cloud') }} Set up live OCR</button>
+      {% else %}
+      <input type="file" id="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" hidden>
+      <button class="primary" id="uploadBtn">{{ icon('upload') }} Upload image</button>
+      {% endif %}
+    </div>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <section class="desk" aria-label="Text extraction">
+    <div class="panel original">
+      <div class="top">
+        <h2>{{ icon('photo') }}Source image</h2>
+        <span id="demo" class="badge">Sample</span>
+        <div class="zoom">
+          <button id="out" title="Zoom out" aria-label="Zoom out">{{ icon('minus') }}</button>
+          <button id="fit" title="Fit to panel">Fit</button>
+          <button id="in" title="Zoom in" aria-label="Zoom in">{{ icon('plus') }}</button>
+        </div>
+      </div>
+      <div id="canvas" tabindex="0" aria-label="Image preview">
+        <div id="paper">
+          <img id="image" src="{{ image_url }}" alt="Marina Coffee sample receipt">
+          <div id="highlight" hidden></div>
+        </div>
+      </div>
+      <div class="bottom">
+        <span id="filename">marina-coffee.png</span>
+        <span id="dimensions"></span>
+        <a id="saveImage" href="{{ image_url }}" download="marina-coffee.png" title="Download sample image" aria-label="Download sample image">{{ icon('download') }}</a>
+      </div>
+    </div>
+    <div class="panel result">
+      <div class="top">
+        <h2>{{ icon('text') }}Extracted text</h2>
+        <button class="plain small" id="copyBtn">{{ icon('copy') }} Copy</button>
+      </div>
+      <div id="ready" hidden>
+        <span class="largeIcon">{{ icon('scan') }}</span>
+        <h3 id="readyTitle">Ready to extract</h3>
+        <p id="notice">This sends your image to Amazon Textract in <b>{{ region }}</b>. AWS charges may apply.</p>
+        <button id="extract" class="primary">{{ icon('scan') }} Extract text</button>
+        <button class="plain" id="help">AWS setup instructions</button>
+      </div>
+      <div id="output">
+        <div class="switcher">
+          <button data-tab="edit" aria-pressed="true">Edit text</button>
+          <button data-tab="review" aria-pressed="false">Review lines <span id="flag" hidden></span></button>
+          <span id="confidence" title="Mean confidence across original lines"></span>
+        </div>
+        <textarea id="editor" aria-label="Editable extracted text" spellcheck="false"></textarea>
+        <div id="review" hidden>
+          <div class="hint">Select a line to locate it. Check scores below 90%.</div>
+          <div id="lines"></div>
+        </div>
+        <div class="bottom">
+          <span id="count"></span>
+          <button class="plain small" id="restore" hidden title="Undo all edits" aria-label="Restore original text">{{ icon('undo') }}</button>
+          <button class="secondary small" id="json" title="Save the original OCR data and any edits">JSON</button>
+          <button class="primary small" id="txt">{{ icon('download') }} Save TXT</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="footnote">{{ icon('info') }}<span id="note" aria-live="polite"></span></div>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="top"><h2 id="aboutTitle">How LineLens works</h2>
+    <button class="plain" id="closeAbout" aria-label="Close explanation">{{ icon('close') }}</button>
+  </div>
+  <div class="content">
+    <h3>1. Choose an image</h3>
+    <p>The Python app previews your JPG or PNG locally. When you select <b>Extract text</b>, it checks the image format, size and rotation.</p>
+    <h3>2. Read the text</h3>
+    <p>Amazon Textract uses optical character recognition (OCR) to turn text in an image into machine-readable words and lines. Python sends the image bytes through Boto3, the AWS SDK for Python.</p>
+    <pre>result = client.detect_document_text(
+    Document={"Bytes": image_bytes}
+)</pre>
+    <h3>3. Review and correct</h3>
+    <p>The app joins the LINE blocks in response order. Select <b>Review lines</b> to locate a line on the image. The average uses the original line scores. An amber mark flags a score below 90% for manual review. Even high scores can contain mistakes.</p>
+    <h3>4. Save a copy</h3>
+    <p>TXT includes your corrections. JSON keeps both versions, confidence scores and line coordinates. Save before you close this page.</p>
+    <button id="guide" class="primary">AWS setup guide {{ icon('arrow') }}</button>
+  </div>
+</dialog>
+<dialog id="instructions" aria-labelledby="guideTitle">
+  <div class="top"><h2 id="guideTitle">Run with Amazon Textract</h2>
+    <button class="plain" id="exit" aria-label="Close setup guide">{{ icon('close') }}</button>
+  </div>
+  <div class="content">
+    <p>The receipt and scores are simulated. You can edit the sample, compare lines and export results without an AWS account.</p>
+    <h3>1. Start the Python project</h3>
+    <p>Extract the project ZIP. With Python 3.11 or 3.12 installed on Windows, open <b>start_windows.bat</b>. The project README includes manual setup and macOS or Linux commands.</p>
+    <h3>2. Sign in to AWS</h3>
+    <p>Use an AWS profile with <code>textract:DetectDocumentText</code> permission. The included policy lists the required action. Keep all credentials outside the project.</p>
+    <p>For an eligible IAM user or role with <code>SignInLocalDevelopmentAccess</code>, use AWS CLI v2.32 or newer in PowerShell.</p>
+    <pre>aws login --profile linelens
+$env:AWS_PROFILE = "linelens"
+$env:AWS_DEFAULT_REGION = "ap-south-1"
+.\start_windows.bat</pre>
+    <p>Stop any previous copy with Ctrl+C before restarting. If you use IAM Identity Center, follow the SSO steps in the README.</p>
+    <h3>3. Extract your text</h3>
+    <p>Open the local app, choose <b>Upload image</b>, then <b>Extract text</b>. Only that last step sends the file to AWS. Check the region first. Charges may apply.</p>
+    <p>Use <b>Review lines</b> to compare the original detections with the image. Save your corrections as TXT or export the scores and bounding boxes as JSON.</p>
+  </div>
+</dialog>
+<div id="drop" hidden>Drop one JPG or PNG here</div>
+<div id="toast" role="status" hidden></div>
+<script id="sampleData" type="application/json">{{ sample|tojson }}</script>
+{% if offline %}<script>{{ js|safe }}</script>{% else %}
+<script src="/static/app.js"></script>{% endif %}
+</body>
+</html>

@@ -1,0 +1,141 @@
+{
+  "DocumentMetadata": {
+    "Pages": 1
+  },
+  "Blocks": [
+    {
+      "BlockType": "PAGE",
+      "Page": 1
+    },
+    {
+      "BlockType": "LINE",
+      "Text": "Marina Coffee",
+      "Confidence": 99.94,
+      "Geometry": {
+        "BoundingBox": {
+          "Left": 0.22237,
+          "Top": 0.17195,
+          "Width": 0.55523,
+          "Height": 0.07968
+        }
+      }
+    },
+    {
+      "BlockType": "LINE",
+      "Text": "Besant Nagar, Chennai",
+      "Confidence": 98.7,
+      "Geometry": {
+        "BoundingBox": {
+          "Left": 0.25495,
+          "Top": 0.25557,
+          "Width": 0.49008,
+          "Height": 0.0305
+        }
+      }
+    },
+    {
+      "BlockType": "LINE",
+      "Text": "Order #1042",
+      "Confidence": 99.8,
+      "Geometry": {
+        "BoundingBox": {
+          "Left": 0.09167,
+          "Top": 0.35197,
+          "Width": 0.28422,
+          "Height": 0.03443
+        }
+      }
+    },
+    {
+      "BlockType": "LINE",
+      "Text": "12 Dec 2026 10:24 AM",
+      "Confidence": 98.1,
+      "Geometry": {
+        "BoundingBox": {
+          "Left": 0.09167,
+          "Top": 0.40472,
+          "Width": 0.51675,
+          "Height": 0.03443
+        }
+      }
+    },
+    {
+      "BlockType": "LINE",
+      "Text": "2 Filter coffee 160.00",
+      "Confidence": 99.6,
+      "Geometry": {
+        "BoundingBox": {
+          "Left": 0.09167,
+          "Top": 0.49683,
+          "Width": 0.81667,
+          "Height": 0.05275
+        }
+      }
+    },
+    {
+      "BlockType": "LINE",
+      "Text": "1 Masala dosa 120.00",
+      "Confidence": 99.3,
+      "Geometry": {
+        "BoundingBox": {
+          "Left": 0.09167,
+          "Top": 0.54958,
+          "Width": 0.81667,
+          "Height": 0.05275
+        }
+      }
+    },
+    {
+      "BlockType": "LINE",
+      "Text": "1 Banana bread 90.00",
+      "Confidence": 88.6,
+      "Geometry": {
+        "BoundingBox": {
+          "Left": 0.09167,
+          "Top": 0.60233,
+          "Width": 0.81667,
+          "Height": 0.05275
+        }
+      }
+    },
+    {
+      "BlockType": "LINE",
+      "Text": "TOTAL (INR) 370.00",
+      "Confidence": 99.9,
+      "Geometry": {
+        "BoundingBox": {
+          "Left": 0.09167,
+          "Top": 0.70328,
+          "Width": 0.81667,
+          "Height": 0.04427
+        }
+      }
+    },
+    {
+      "BlockType": "LINE",
+      "Text": "Paid via UPI",
+      "Confidence": 99.4,
+      "Geometry": {
+        "BoundingBox": {
+          "Left": 0.09167,
+          "Top": 0.75641,
+          "Width": 0.31007,
+          "Height": 0.03443
+        }
+      }
+    },
+    {
+      "BlockType": "LINE",
+      "Text": "Thank you for visiting!",
+      "Confidence": 99.8,
+      "Geometry": {
+        "BoundingBox": {
+          "Left": 0.23162,
+          "Top": 0.83375,
+          "Width": 0.53676,
+          "Height": 0.0305
+        }
+      }
+    }
+  ]
+}
